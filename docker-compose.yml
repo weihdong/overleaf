@@ -1,0 +1,60 @@
+version: '3'
+
+services:
+  sharelatex:
+    image: sharelatex/sharelatex:latest
+    container_name: sharelatex
+    restart: always
+    ports:
+      # [CN] 左边是宿主机端口(可修改)，右边是容器端口(勿改)
+      # [EN] Host port (editable) : Container port (fixed)
+      - "8081:80"
+    links:
+      - mongo
+      - redis
+    environment:
+      # --- Basic Config / 基础配置 ---
+      SHARELATEX_APP_NAME: "Overleaf CE"
+      SHARELATEX_NAV_TITLE: "My Overleaf"
+      SHARELATEX_HEADER_EXTRAS: ""
+      SHARELATEX_FOOTER_EXTRAS: ""
+      
+      # [IMPORTANT] Change this to your public domain if using Cloudflare
+      # [重要] 如果使用 Cloudflare，请将其改为你的公网域名 (如 https://latex.example.com)
+      SHARELATEX_SITE_URL: "http://localhost:8081"
+
+      # --- Database / 数据库 (Do not change / 勿改) ---
+      SHARELATEX_MONGO_URL: mongodb://mongo/sharelatex
+      SHARELATEX_REDIS_HOST: redis
+      ENABLED_LINKED_SERVICES: "redis,mongo"
+
+      # --- Email Config / 邮箱配置 (Optional / 可选) ---
+      # [CN] 去掉下方注释以启用邮箱。密码必须使用【授权码】，不能用登录密码！
+      # [EN] Uncomment below to enable email. Password must be an "App Password" or "Auth Code".
+      
+      # SHARELATEX_EMAIL_ENABLED: "true"
+      # SHARELATEX_EMAIL_SMTP_HOST: "smtp.163.com"
+      # SHARELATEX_EMAIL_SMTP_PORT: "465"
+      # SHARELATEX_EMAIL_SMTP_SECURE: "true"
+      # SHARELATEX_EMAIL_FROM_ADDRESS: "your_email@163.com"
+      # SHARELATEX_EMAIL_SMTP_USER: "your_email@163.com"
+      # SHARELATEX_EMAIL_SMTP_PASSWORD: "your_auth_code"
+
+    volumes:
+      # [CN] 数据持久化到当前目录
+      # [EN] Data persistence
+      - ./data/sharelatex:/var/lib/sharelatex
+
+  mongo:
+    image: mongo:4.4
+    container_name: mongo
+    restart: always
+    volumes:
+      - ./data/mongo:/data/db
+
+  redis:
+    image: redis:6.2
+    container_name: redis
+    restart: always
+    volumes:
+      - ./data/redis:/data
